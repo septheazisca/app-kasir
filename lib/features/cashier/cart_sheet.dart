@@ -5,19 +5,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/utils/formatters.dart';
 import 'cart_provider.dart';
 
+import 'package:go_router/go_router.dart';
+
 Future<void> showCartSheet(BuildContext context) => showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (_) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.8,
-        minChildSize: 0.4,
-        maxChildSize: 0.95,
-        builder: (ctx, controller) => CartSheet(scrollController: controller),
-      ),
-    );
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  showDragHandle: true,
+  builder: (_) => DraggableScrollableSheet(
+    expand: false,
+    initialChildSize: 0.8,
+    minChildSize: 0.4,
+    maxChildSize: 0.95,
+    builder: (ctx, controller) => CartSheet(scrollController: controller),
+  ),
+);
 
 class CartSheet extends ConsumerWidget {
   const CartSheet({super.key, required this.scrollController});
@@ -47,8 +49,10 @@ class CartSheet extends ConsumerWidget {
           child: Row(
             children: [
               Expanded(
-                child: Text('Keranjang',
-                    style: Theme.of(context).textTheme.titleLarge),
+                child: Text(
+                  'Keranjang',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
               ),
               TextButton.icon(
                 onPressed: () => _confirmClear(context, ref),
@@ -87,13 +91,13 @@ class CartSheet extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Total belanja',
-                        style: Theme.of(context).textTheme.titleMedium),
+                    Text(
+                      'Total belanja',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                     Text(
                       formatRupiah(total),
-                      style: Theme.of(context)
-                          .textTheme
-                          .headlineSmall
+                      style: Theme.of(context).textTheme.headlineSmall
                           ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                   ],
@@ -101,11 +105,9 @@ class CartSheet extends ConsumerWidget {
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: () {
-                    // Day 5: buka layar pembayaran
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text('Layar pembayaran dibuat di Day 5')),
-                    );
+                    final router = GoRouter.of(context);
+                    Navigator.of(context).pop(); // tutup sheet keranjang
+                    router.push('/bayar');
                   },
                   child: const Text('Bayar'),
                 ),
@@ -124,11 +126,13 @@ class CartSheet extends ConsumerWidget {
         title: const Text('Kosongkan keranjang?'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Batal')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Kosongkan')),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Kosongkan'),
+          ),
         ],
       ),
     );
@@ -153,8 +157,7 @@ class _CartRow extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(item.name,
-                    style: Theme.of(context).textTheme.titleMedium),
+                Text(item.name, style: Theme.of(context).textTheme.titleMedium),
                 Text('${formatRupiah(item.sellPrice)} / ${item.unit}'),
                 if (item.overStock)
                   Text(
@@ -176,15 +179,15 @@ class _CartRow extends ConsumerWidget {
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
-                      color: item.overStock ? scheme.error : scheme.outline),
+                    color: item.overStock ? scheme.error : scheme.outline,
+                  ),
                 ),
               ),
               child: Text(
                 '${item.qty}',
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: item.overStock ? scheme.error : null,
-                    ),
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(color: item.overStock ? scheme.error : null),
               ),
             ),
           ),
@@ -216,17 +219,18 @@ class _CartRow extends ConsumerWidget {
           autofocus: true,
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration:
-              InputDecoration(labelText: 'Jumlah (${item.unit})'),
+          decoration: InputDecoration(labelText: 'Jumlah (${item.unit})'),
           onSubmitted: (v) => Navigator.pop(ctx, int.tryParse(v)),
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Batal')),
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Batal'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(ctx, int.tryParse(c.text)),
-              child: const Text('OK')),
+            onPressed: () => Navigator.pop(ctx, int.tryParse(c.text)),
+            child: const Text('OK'),
+          ),
         ],
       ),
     );

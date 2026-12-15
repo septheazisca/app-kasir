@@ -14,6 +14,7 @@ import '../../features/stock/movement_history_screen.dart';
 import '../../features/stock/stock_detail_screen.dart';
 import '../../features/stock/stock_list_screen.dart';
 import '../../features/cashier/cashier_screen.dart';
+import '../../features/cashier/payment_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
 
@@ -50,6 +51,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
       GoRoute(path: '/setup', builder: (_, __) => const SetupScreen()),
+      GoRoute(path: '/bayar', builder: (_, __) => const PaymentScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => MainShell(shell: shell),
         branches: [
