@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../auth/auth_controller.dart';
+import '../auth/logout_dialog.dart';
 
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
@@ -19,12 +19,17 @@ class MoreScreen extends ConsumerWidget {
             subtitle: const Text('Rekap harian, bulanan, stok menipis'),
             onTap: () => context.push('/laporan'),
           ),
-          // Day 7: tambahkan menu Pengaturan di sini
+          ListTile(
+            leading: const Icon(Icons.settings_outlined),
+            title: const Text('Pengaturan'),
+            subtitle: const Text('Profil warung, ganti password'),
+            onTap: () => context.push('/pengaturan'),
+          ),
           const Divider(height: 1),
           ListTile(
             leading: const Icon(Icons.logout),
             title: const Text('Keluar'),
-            onTap: () => ref.read(authControllerProvider.notifier).logout(),
+            onTap: () => confirmLogout(context, ref),
           ),
         ],
       ),

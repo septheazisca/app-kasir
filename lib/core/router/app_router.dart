@@ -19,6 +19,8 @@ import '../../features/reports/report_screen.dart';
 import '../../features/transactions/history_screen.dart';
 import '../../features/transactions/receipt_screen.dart';
 import '../../features/transactions/transaction_detail_screen.dart';
+import '../../features/settings/change_password_screen.dart';
+import '../../features/settings/settings_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
 
@@ -69,6 +71,16 @@ final routerProvider = Provider<GoRouter>((ref) {
             TransactionDetailScreen(id: int.parse(state.pathParameters['id']!)),
       ),
       GoRoute(path: '/laporan', builder: (_, __) => const ReportScreen()),
+      GoRoute(
+        path: '/pengaturan',
+        builder: (_, __) => const SettingsScreen(),
+        routes: [
+          GoRoute(
+            path: 'password',
+            builder: (_, __) => const ChangePasswordScreen(),
+          ),
+        ],
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => MainShell(shell: shell),
         branches: [

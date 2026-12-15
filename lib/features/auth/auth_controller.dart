@@ -38,6 +38,9 @@ class AuthController extends AsyncNotifier<AuthStatus> {
     await ref.read(authRepositoryProvider).logout();
     state = const AsyncData(AuthStatus.loggedOut);
   }
+
+  Future<void> changePassword(String oldPassword, String newPassword) =>
+      ref.read(authRepositoryProvider).changePassword(oldPassword, newPassword);
 }
 
 final authControllerProvider =
