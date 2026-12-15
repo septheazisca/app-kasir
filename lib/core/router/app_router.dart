@@ -5,15 +5,21 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/auth_controller.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/auth/setup_screen.dart';
-import '../../features/home/home_screen.dart';
+import '../../features/more/more_screen.dart';
+import '../../features/products/product_form_screen.dart';
+import '../../features/products/product_list_screen.dart';
+import '../widgets/main_shell.dart';
+import '../widgets/placeholder_screen.dart';
+
+final _rootKey = GlobalKey<NavigatorState>();
 
 final routerProvider = Provider<GoRouter>((ref) {
-  // Memberi tahu GoRouter untuk menjalankan ulang redirect saat auth berubah
   final refresh = ValueNotifier<int>(0);
   ref.listen(authControllerProvider, (_, __) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
+    navigatorKey: _rootKey,
     initialLocation: '/splash',
     refreshListenable: refresh,
     redirect: (context, state) {
@@ -22,18 +28,15 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       if (auth.isLoading) return loc == '/splash' ? null : '/splash';
 
-      final target = switch (auth.value ?? AuthStatus.loggedOut) {
-        AuthStatus.needsSetup => '/setup',
-        AuthStatus.loggedOut => '/login',
-        AuthStatus.loggedIn => '/',
-      };
-
-      if (target == '/') {
-        // sudah login: keluarkan dari halaman auth/splash
-        const authPages = ['/login', '/setup', '/splash'];
-        return authPages.contains(loc) ? '/' : null;
+      switch (auth.value ?? AuthStatus.loggedOut) {
+        case AuthStatus.needsSetup:
+          return loc == '/setup' ? null : '/setup';
+        case AuthStatus.loggedOut:
+          return loc == '/login' ? null : '/login';
+        case AuthStatus.loggedIn:
+          const authPages = ['/login', '/setup', '/splash', '/'];
+          return authPages.contains(loc) ? '/kasir' : null;
       }
-      return loc == target ? null : target;
     },
     routes: [
       GoRoute(
@@ -43,7 +46,53 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
       GoRoute(path: '/setup', builder: (_, __) => const SetupScreen()),
-      GoRoute(path: '/', builder: (_, __) => const HomeScreen()),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => MainShell(shell: shell),
+        branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/kasir',
+              builder: (_, __) => const PlaceholderScreen('Kasir'),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/barang',
+              builder: (_, __) => const ProductListScreen(),
+              routes: [
+                // 'tambah' harus di atas ':id'
+                GoRoute(
+                  path: 'tambah',
+                  parentNavigatorKey: _rootKey, // tampil tanpa bottom nav
+                  builder: (_, __) => const ProductFormScreen(),
+                ),
+                GoRoute(
+                  path: ':id',
+                  parentNavigatorKey: _rootKey,
+                  builder: (_, state) => ProductFormScreen(
+                    productId: int.parse(state.pathParameters['id']!),
+                  ),
+                ),
+              ],
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/stok',
+              builder: (_, __) => const PlaceholderScreen('Stok'),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/riwayat',
+              builder: (_, __) => const PlaceholderScreen('Riwayat'),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/lainnya', builder: (_, __) => const MoreScreen()),
+          ]),
+        ],
+      ),
     ],
   );
 });
