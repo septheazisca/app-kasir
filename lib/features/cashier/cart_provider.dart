@@ -25,14 +25,14 @@ class CartItem {
   bool get overStock => qty > stock;
 
   CartItem copyWith({int? qty}) => CartItem(
-        productId: productId,
-        name: name,
-        unit: unit,
-        sellPrice: sellPrice,
-        buyPrice: buyPrice,
-        stock: stock,
-        qty: qty ?? this.qty,
-      );
+    productId: productId,
+    name: name,
+    unit: unit,
+    sellPrice: sellPrice,
+    buyPrice: buyPrice,
+    stock: stock,
+    qty: qty ?? this.qty,
+  );
 }
 
 class CartNotifier extends Notifier<List<CartItem>> {
@@ -60,6 +60,28 @@ class CartNotifier extends Notifier<List<CartItem>> {
     }
   }
 
+  /// Set jumlah suatu barang langsung. Barang masuk keranjang jika belum ada.
+  void setQtyFor(Product p, int qty) {
+    final i = state.indexWhere((e) => e.productId == p.id);
+    if (i == -1) {
+      if (qty <= 0) return;
+      state = [
+        ...state,
+        CartItem(
+          productId: p.id,
+          name: p.name,
+          unit: p.unit,
+          sellPrice: p.sellPrice,
+          buyPrice: p.buyPrice,
+          stock: p.stock,
+          qty: qty,
+        ),
+      ];
+    } else {
+      setQty(p.id, qty);
+    }
+  }
+
   /// qty <= 0 menghapus item dari keranjang.
   void setQty(int productId, int qty) {
     if (qty <= 0) {
@@ -79,8 +101,9 @@ class CartNotifier extends Notifier<List<CartItem>> {
   void clear() => state = const [];
 }
 
-final cartProvider =
-    NotifierProvider<CartNotifier, List<CartItem>>(CartNotifier.new);
+final cartProvider = NotifierProvider<CartNotifier, List<CartItem>>(
+  CartNotifier.new,
+);
 
 final cartTotalProvider = Provider<int>(
   (ref) => ref.watch(cartProvider).fold(0, (sum, e) => sum + e.subtotal),

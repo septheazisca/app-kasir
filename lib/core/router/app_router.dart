@@ -21,6 +21,7 @@ import '../../features/transactions/receipt_screen.dart';
 import '../../features/transactions/transaction_detail_screen.dart';
 import '../../features/settings/change_password_screen.dart';
 import '../../features/settings/settings_screen.dart';
+import '../../features/cashier/order_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
 
@@ -58,6 +59,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
       GoRoute(path: '/setup', builder: (_, __) => const SetupScreen()),
       GoRoute(path: '/bayar', builder: (_, __) => const PaymentScreen()),
+      GoRoute(path: '/pesanan', builder: (_, __) => const OrderScreen()),
       GoRoute(
         path: '/struk/:id',
         builder: (_, state) => ReceiptScreen(

@@ -22,3 +22,4 @@ final cashierProductsProvider = StreamProvider<List<Product>>((ref) {
 final transactionRepositoryProvider = Provider<TransactionRepository>(
   (ref) => TransactionRepository(ref.watch(databaseProvider)),
 );
+

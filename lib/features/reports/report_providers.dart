@@ -67,3 +67,4 @@ final monthlyReportProvider = StreamProvider<PeriodReport>((ref) {
 final lowStockProvider = StreamProvider<List<Product>>(
   (ref) => ref.watch(stockRepositoryProvider).watchStockList(onlyLow: true),
 );
+
