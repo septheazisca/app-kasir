@@ -55,7 +55,9 @@ class TransactionRepository {
     return _db.transaction(() async {
       final invoiceNo = await _nextInvoiceNo(time);
 
-      final txId = await _db.into(_db.transactions).insert(
+      final txId = await _db
+          .into(_db.transactions)
+          .insert(
             TransactionsCompanion.insert(
               invoiceNo: invoiceNo,
               totalAmount: total,
@@ -67,15 +69,18 @@ class TransactionRepository {
           );
 
       for (final l in lines) {
-        final p = await (_db.select(_db.products)
-              ..where((t) => t.id.equals(l.productId)))
-            .getSingleOrNull();
+        final p = await (_db.select(
+          _db.products,
+        )..where((t) => t.id.equals(l.productId))).getSingleOrNull();
         if (p == null || !p.isActive) {
           throw TransactionException(
-              'Barang "${l.productName}" tidak tersedia');
+            'Barang "${l.productName}" tidak tersedia',
+          );
         }
 
-        await _db.into(_db.transactionItems).insert(
+        await _db
+            .into(_db.transactionItems)
+            .insert(
               TransactionItemsCompanion.insert(
                 transactionId: txId,
                 productId: l.productId,
@@ -87,13 +92,16 @@ class TransactionRepository {
               ),
             );
 
-        await (_db.update(_db.products)..where((t) => t.id.equals(p.id)))
-            .write(ProductsCompanion(
-          stock: Value(p.stock - l.qty),
-          updatedAt: Value(time),
-        ));
+        await (_db.update(_db.products)..where((t) => t.id.equals(p.id))).write(
+          ProductsCompanion(
+            stock: Value(p.stock - l.qty),
+            updatedAt: Value(time),
+          ),
+        );
 
-        await _db.into(_db.stockMovements).insert(
+        await _db
+            .into(_db.stockMovements)
+            .insert(
               StockMovementsCompanion.insert(
                 productId: p.id,
                 type: StockMovementType.outSale,
@@ -104,8 +112,9 @@ class TransactionRepository {
             );
       }
 
-      return (_db.select(_db.transactions)..where((t) => t.id.equals(txId)))
-          .getSingle();
+      return (_db.select(
+        _db.transactions,
+      )..where((t) => t.id.equals(txId))).getSingle();
     });
   }
 
@@ -114,35 +123,38 @@ class TransactionRepository {
   /// Batalkan transaksi: status jadi VOID, stok dikembalikan.
   Future<void> voidTransaction(int id) async {
     await _db.transaction(() async {
-      final tx = await (_db.select(_db.transactions)
-            ..where((t) => t.id.equals(id)))
-          .getSingleOrNull();
+      final tx = await (_db.select(
+        _db.transactions,
+      )..where((t) => t.id.equals(id))).getSingleOrNull();
       if (tx == null) throw TransactionException('Transaksi tidak ditemukan');
       if (tx.status == TransactionStatus.voided) {
         throw TransactionException('Transaksi sudah dibatalkan');
       }
 
-      final items = await (_db.select(_db.transactionItems)
-            ..where((t) => t.transactionId.equals(id)))
-          .get();
+      final items = await (_db.select(
+        _db.transactionItems,
+      )..where((t) => t.transactionId.equals(id))).get();
       final now = DateTime.now();
 
-      await (_db.update(_db.transactions)..where((t) => t.id.equals(id)))
-          .write(const TransactionsCompanion(
-              status: Value(TransactionStatus.voided)));
+      await (_db.update(_db.transactions)..where((t) => t.id.equals(id))).write(
+        const TransactionsCompanion(status: Value(TransactionStatus.voided)),
+      );
 
       for (final it in items) {
-        final p = await (_db.select(_db.products)
-              ..where((t) => t.id.equals(it.productId)))
-            .getSingle();
+        final p = await (_db.select(
+          _db.products,
+        )..where((t) => t.id.equals(it.productId))).getSingle();
 
-        await (_db.update(_db.products)..where((t) => t.id.equals(p.id)))
-            .write(ProductsCompanion(
-          stock: Value(p.stock + it.qty),
-          updatedAt: Value(now),
-        ));
+        await (_db.update(_db.products)..where((t) => t.id.equals(p.id))).write(
+          ProductsCompanion(
+            stock: Value(p.stock + it.qty),
+            updatedAt: Value(now),
+          ),
+        );
 
-        await _db.into(_db.stockMovements).insert(
+        await _db
+            .into(_db.stockMovements)
+            .insert(
               StockMovementsCompanion.insert(
                 productId: p.id,
                 type: StockMovementType.voidReturn,
@@ -158,24 +170,55 @@ class TransactionRepository {
 
   // ---------- READ (dipakai Day 6) ----------
 
-  Future<SaleTransaction?> getById(int id) =>
-      (_db.select(_db.transactions)..where((t) => t.id.equals(id)))
-          .getSingleOrNull();
+  Future<SaleTransaction?> getById(int id) => (_db.select(
+    _db.transactions,
+  )..where((t) => t.id.equals(id))).getSingleOrNull();
 
-  Future<List<TransactionItem>> getItems(int transactionId) =>
+  Future<List<TransactionItem>> getItems(int transactionId) => (_db.select(
+    _db.transactionItems,
+  )..where((t) => t.transactionId.equals(transactionId))).get();
+
+  Stream<SaleTransaction?> watchById(int id) => (_db.select(
+    _db.transactions,
+  )..where((t) => t.id.equals(id))).watchSingleOrNull();
+
+  Stream<List<TransactionItem>> watchItems(int transactionId) =>
       (_db.select(_db.transactionItems)
-            ..where((t) => t.transactionId.equals(transactionId)))
-          .get();
+            ..where((t) => t.transactionId.equals(transactionId))
+            ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+          .watch();
+
+  /// [from] inklusif, [to] eksklusif. Keduanya opsional. Termasuk yang VOID.
+  Stream<List<SaleTransaction>> watchTransactions({
+    DateTime? from,
+    DateTime? to,
+    int limit = 500,
+  }) {
+    final q = _db.select(_db.transactions)
+      ..where((t) {
+        Expression<bool> c = const Constant(true);
+        if (from != null) c = c & t.createdAt.isBiggerOrEqualValue(from);
+        if (to != null) c = c & t.createdAt.isSmallerThanValue(to);
+        return c;
+      })
+      ..orderBy([
+        (t) => OrderingTerm.desc(t.createdAt),
+        (t) => OrderingTerm.desc(t.id),
+      ])
+      ..limit(limit);
+    return q.watch();
+  }
 
   // ---------- helper ----------
 
   Future<String> _nextInvoiceNo(DateTime t) async {
     final prefix = 'TRX-${DateFormat('yyyyMMdd').format(t)}-';
     final cnt = _db.transactions.id.count();
-    final row = await (_db.selectOnly(_db.transactions)
-          ..addColumns([cnt])
-          ..where(_db.transactions.invoiceNo.like('$prefix%')))
-        .getSingle();
+    final row =
+        await (_db.selectOnly(_db.transactions)
+              ..addColumns([cnt])
+              ..where(_db.transactions.invoiceNo.like('$prefix%')))
+            .getSingle();
     final next = (row.read(cnt) ?? 0) + 1;
     return '$prefix${next.toString().padLeft(4, '0')}';
   }

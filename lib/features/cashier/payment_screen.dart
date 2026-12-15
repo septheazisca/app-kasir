@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/utils/formatters.dart';
-import '../../data/database/app_database.dart';
 import '../../data/repositories/transaction_repository.dart';
 import 'cart_provider.dart';
 import 'cashier_providers.dart';
@@ -65,7 +64,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       _error = null;
     });
     try {
-      final tx = await ref.read(transactionRepositoryProvider).checkout(
+      final tx = await ref
+          .read(transactionRepositoryProvider)
+          .checkout(
             lines: [
               for (final e in _items)
                 SaleLine(
@@ -83,7 +84,8 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       ref.read(cartProvider.notifier).clear();
 
       if (!mounted) return;
-      await _showSuccess(tx);
+      // Ganti layar pembayaran dengan struk
+      context.pushReplacement('/struk/${tx.id}?baru=1');
       if (mounted) context.go('/kasir'); // Day 6: ganti ke layar struk
     } on TransactionException catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -92,40 +94,6 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
-  }
-
-  Future<void> _showSuccess(SaleTransaction tx) {
-    return showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        icon: Icon(Icons.check_circle,
-            color: Colors.green.shade700, size: 56),
-        title: const Text('Transaksi berhasil'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(tx.invoiceNo),
-            const SizedBox(height: 16),
-            const Text('Kembalian'),
-            Text(
-              formatRupiah(tx.changeAmount),
-              style: Theme.of(ctx)
-                  .textTheme
-                  .headlineMedium
-                  ?.copyWith(fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
-        actions: [
-          FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size(160, 48)),
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Transaksi Baru'),
-          ),
-        ],
-      ),
-    );
   }
 
   @override
@@ -182,13 +150,13 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Total belanja',
-                        style: Theme.of(context).textTheme.titleMedium),
+                    Text(
+                      'Total belanja',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                     Text(
                       formatRupiah(_total),
-                      style: Theme.of(context)
-                          .textTheme
-                          .headlineMedium
+                      style: Theme.of(context).textTheme.headlineMedium
                           ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                   ],
@@ -200,14 +168,16 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                   children: [
                     FilledButton.tonal(
                       style: FilledButton.styleFrom(
-                          minimumSize: const Size(0, 48)),
+                        minimumSize: const Size(0, 48),
+                      ),
                       onPressed: () => _setPaid(_total),
                       child: const Text('Uang Pas'),
                     ),
                     for (final v in _quick)
                       OutlinedButton(
                         style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(0, 48)),
+                          minimumSize: const Size(0, 48),
+                        ),
                         onPressed: () => _setPaid(v),
                         child: Text(formatRupiah(v)),
                       ),
@@ -247,9 +217,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                         ),
                         Text(
                           formatRupiah(diff),
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineSmall
+                          style: Theme.of(context).textTheme.headlineSmall
                               ?.copyWith(
                                 fontWeight: FontWeight.bold,
                                 color: enough
@@ -277,7 +245,8 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                   ? const SizedBox(
                       height: 20,
                       width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2))
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
                   : const Text('Selesai'),
             ),
           ),

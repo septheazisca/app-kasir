@@ -10,3 +10,15 @@ String formatTanggal(DateTime d) =>
 
 String formatTanggalSaja(DateTime d) =>
     DateFormat('dd MMM yyyy', 'id_ID').format(d);
+
+String formatHariTanggal(DateTime d) =>
+    DateFormat('EEEE, dd MMM yyyy', 'id_ID').format(d);
+
+String formatTanggalPendek(DateTime d) =>
+    DateFormat('EEE, dd MMM', 'id_ID').format(d);
+
+String formatBulanTahun(DateTime d) =>
+    DateFormat('MMMM yyyy', 'id_ID').format(d);
+
+String namaBulanPendek(int month) =>
+    DateFormat.MMM('id_ID').format(DateTime(2000, month));

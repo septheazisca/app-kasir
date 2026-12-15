@@ -15,6 +15,10 @@ import '../../features/stock/stock_detail_screen.dart';
 import '../../features/stock/stock_list_screen.dart';
 import '../../features/cashier/cashier_screen.dart';
 import '../../features/cashier/payment_screen.dart';
+import '../../features/reports/report_screen.dart';
+import '../../features/transactions/history_screen.dart';
+import '../../features/transactions/receipt_screen.dart';
+import '../../features/transactions/transaction_detail_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
 
@@ -52,6 +56,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
       GoRoute(path: '/setup', builder: (_, __) => const SetupScreen()),
       GoRoute(path: '/bayar', builder: (_, __) => const PaymentScreen()),
+      GoRoute(
+        path: '/struk/:id',
+        builder: (_, state) => ReceiptScreen(
+          id: int.parse(state.pathParameters['id']!),
+          fromCheckout: state.uri.queryParameters['baru'] == '1',
+        ),
+      ),
+      GoRoute(
+        path: '/transaksi/:id',
+        builder: (_, state) =>
+            TransactionDetailScreen(id: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(path: '/laporan', builder: (_, __) => const ReportScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => MainShell(shell: shell),
         branches: [
@@ -113,7 +130,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/riwayat',
-                builder: (_, __) => const PlaceholderScreen('Riwayat'),
+                builder: (_, __) => const HistoryScreen(),
               ),
             ],
           ),
