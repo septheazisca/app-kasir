@@ -10,6 +10,9 @@ import '../../features/products/product_form_screen.dart';
 import '../../features/products/product_list_screen.dart';
 import '../widgets/main_shell.dart';
 import '../widgets/placeholder_screen.dart';
+import '../../features/stock/movement_history_screen.dart';
+import '../../features/stock/stock_detail_screen.dart';
+import '../../features/stock/stock_list_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
 
@@ -49,48 +52,73 @@ final routerProvider = Provider<GoRouter>((ref) {
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => MainShell(shell: shell),
         branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: '/kasir',
-              builder: (_, __) => const PlaceholderScreen('Kasir'),
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: '/barang',
-              builder: (_, __) => const ProductListScreen(),
-              routes: [
-                // 'tambah' harus di atas ':id'
-                GoRoute(
-                  path: 'tambah',
-                  parentNavigatorKey: _rootKey, // tampil tanpa bottom nav
-                  builder: (_, __) => const ProductFormScreen(),
-                ),
-                GoRoute(
-                  path: ':id',
-                  parentNavigatorKey: _rootKey,
-                  builder: (_, state) => ProductFormScreen(
-                    productId: int.parse(state.pathParameters['id']!),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/kasir',
+                builder: (_, __) => const PlaceholderScreen('Kasir'),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/barang',
+                builder: (_, __) => const ProductListScreen(),
+                routes: [
+                  // 'tambah' harus di atas ':id'
+                  GoRoute(
+                    path: 'tambah',
+                    parentNavigatorKey: _rootKey, // tampil tanpa bottom nav
+                    builder: (_, __) => const ProductFormScreen(),
                   ),
-                ),
-              ],
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: '/stok',
-              builder: (_, __) => const PlaceholderScreen('Stok'),
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: '/riwayat',
-              builder: (_, __) => const PlaceholderScreen('Riwayat'),
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/lainnya', builder: (_, __) => const MoreScreen()),
-          ]),
+                  GoRoute(
+                    path: ':id',
+                    parentNavigatorKey: _rootKey,
+                    builder: (_, state) => ProductFormScreen(
+                      productId: int.parse(state.pathParameters['id']!),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/stok',
+                builder: (_, __) => const StockListScreen(),
+                routes: [
+                  // 'riwayat' harus di atas ':id'
+                  GoRoute(
+                    path: 'riwayat',
+                    parentNavigatorKey: _rootKey,
+                    builder: (_, __) => const MovementHistoryScreen(),
+                  ),
+                  GoRoute(
+                    path: ':id',
+                    parentNavigatorKey: _rootKey,
+                    builder: (_, state) => StockDetailScreen(
+                      productId: int.parse(state.pathParameters['id']!),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/riwayat',
+                builder: (_, __) => const PlaceholderScreen('Riwayat'),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: '/lainnya', builder: (_, __) => const MoreScreen()),
+            ],
+          ),
         ],
       ),
     ],
