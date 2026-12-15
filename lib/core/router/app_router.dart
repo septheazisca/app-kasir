@@ -13,6 +13,7 @@ import '../widgets/placeholder_screen.dart';
 import '../../features/stock/movement_history_screen.dart';
 import '../../features/stock/stock_detail_screen.dart';
 import '../../features/stock/stock_list_screen.dart';
+import '../../features/cashier/cashier_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
 
@@ -56,7 +57,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/kasir',
-                builder: (_, __) => const PlaceholderScreen('Kasir'),
+                builder: (_, __) => const CashierScreen(),
               ),
             ],
           ),
