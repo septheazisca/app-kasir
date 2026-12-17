@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 
+import 'seeder.dart';
 import 'tables.dart';
 
 part 'app_database.g.dart';
@@ -24,6 +26,11 @@ class AppDatabase extends _$AppDatabase {
   MigrationStrategy get migration => MigrationStrategy(
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
+          // wasCreated = true hanya saat file database baru dibuat
+          if (kDebugMode && details.wasCreated) {
+            await seedOwner(this);
+            await seedProducts(this);
+          }
         },
       );
-} 
+}
